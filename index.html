@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imposter</title>
+<meta name="claude:search" content="Imposter, a pass-and-play party word game for one phone with spy avatars, a loading screen, card flip reveals, sentence hints for the imposter, discussion timer, voting, confetti and a scoreboard. Similar to Spyfall or Among Us style social deduction.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap">
+<style>
+:root{--bg:#0e1330;--bg2:#1a1f4d;--card:#222862;--ink:#f4f2ff;--soft:#a9a8d6;--gold:#ffd23f;--red:#ff4d6d;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 50% -10%,var(--bg2),var(--bg) 70%) fixed;color:var(--ink);font:17px/1.4 system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:22px 18px 40px;display:flex;flex-direction:column;gap:12px;min-height:100vh}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;line-height:1.1;letter-spacing:.5px}
+h1{font-size:2.4rem;text-align:center;color:var(--gold)}
+h2{font-size:1.6rem;text-align:center}
+p{margin:0;color:var(--soft);text-align:center}
+button,input{font:inherit;width:100%;padding:14px;border-radius:16px;border:2px solid transparent;color:var(--ink)}
+input{background:var(--card);flex:1;min-width:0;width:auto}
+button{background:var(--gold);color:#241a00;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #b8901a;transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #b8901a}
+button.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 #141846}
+button.chip{width:auto;padding:8px 14px;border-radius:99px;box-shadow:none;font-weight:600}
+button.chip.on{background:var(--gold);color:#241a00}
+button.pl{width:auto;padding:8px 14px;box-shadow:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pad{margin-top:auto}
+.load{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.bar{width:70%;height:12px;background:var(--card);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);animation:fill 2.6s ease-out forwards}
+@keyframes fill{to{width:100%}}
+.scan{animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateX(-26px) rotate(-8deg)}to{transform:translateX(26px) rotate(8deg)}}
+.scene{perspective:900px;margin:8px 0}
+.card{position:relative;height:350px;transform-style:preserve-3d;transition:transform .6s;cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+.front{background:var(--card);border:3px dashed var(--gold)}
+.back{background:var(--card);transform:rotateY(180deg);border:3px solid var(--gold)}
+.back.imp{border-color:var(--red);box-shadow:0 0 40px #ff4d6d77;animation:glow 1s infinite alternate}
+.word{font-family:Bungee,Impact,sans-serif;font-size:2.2rem;color:var(--gold)}
+.red{color:var(--red)}
+.hide{visibility:hidden}
+.timer{font-family:Bungee,Impact,sans-serif;font-size:3rem;text-align:center;color:var(--gold)}
+.pbtn{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);box-shadow:0 5px 0 #141846;text-align:left}
+.score{display:flex;align-items:center;gap:12px;background:var(--card);padding:8px 14px;border-radius:14px}
+.score b{margin-left:auto;font-size:1.3rem;color:var(--gold)}
+.cf{position:fixed;top:-20px;width:10px;height:16px;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.pop{animation:pop .5s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+svg.avs{animation:bob 2.6s ease-in-out infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+#app>*{animation:in .45s ease-out both}
+#app>*:nth-child(2){animation-delay:.05s}#app>*:nth-child(3){animation-delay:.1s}#app>*:nth-child(4){animation-delay:.15s}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.bg i{position:absolute;bottom:-60px;font-style:normal;opacity:.15;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) rotate(360deg)}}
+.big{font-size:5rem;line-height:1.1;text-align:center;animation:boing 1.4s ease-in-out infinite;filter:drop-shadow(0 8px 14px #0007)}
+@keyframes boing{50%{transform:translateY(-10px) scale(1.08)}}
+@keyframes glow{to{box-shadow:0 0 70px #ff4d6dcc}}
+.logo{width:96px;height:96px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle,#3a2fa0,#222862);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffd23f99}70%{box-shadow:0 0 0 24px #ffd23f00}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const BANK={
+Food:"Biryani:Served at weddings, and everyone argues about the potato|Pizza:Always arrives cut into triangles|Mango:The king of fruits in a Karachi summer|Chai:Guests get offered this before anything else|Samosa:Sold in big piles around iftar time|Ice cream:Melts faster than you can finish it|Nihari:Best enjoyed slow and heavy on a lazy morning|Burger:Stacked in layers and hard to bite neatly",
+Places:"Airport:Everyone is rushing but also waiting|Hospital:Quiet corridors and the smell of disinfectant|Beach:Sand ends up in your bag for weeks|Library:You get stared at for talking too loud|Bazaar:The first price is never the real price|School:A bell decides when everything starts and ends|Cinema:Strangers sit together in the dark|Mosque:Shoes are left outside at the door",
+Things:"Umbrella:You only remember it after getting wet|Mirror:Shows everything but left and right are swapped|Pillow:Gets flipped to the cool side at 2am|Keys:Always missing when you are already late|Fan:Stops spinning exactly when the power cuts|Wallet:Feels heavier at the start of the month|Clock:Everyone stares at it right before a deadline|Charger:Panic starts when the battery hits one percent",
+Fun:"Cricket:A whole street stops when a six is hit|Rickshaw:Squeezes through gaps no car would try|Eid:New clothes and kids counting their money|Exam:The room goes silent and pens start moving|Wifi:Everyone asks for the password first|Camping:Sleeping on the ground is somehow the fun part|Football:Ninety minutes of shouting about one round object|Birthday:Lights go off and everyone starts singing",
+Pakistan:"Truck art:Colourful flowers and poetry painted on a highway giant|Dhaba:Plastic chairs and the best food of the night|Load shedding:Everyone suddenly goes outside and complains|Paratha:Gets better the more oil it has|Karachi:A city that never sleeps and always has traffic|Rooh Afza:Mixed into milk or water and always red|Cousin wedding:Three days of dancing and one big family photo|Gol gappay:You always say one more and then eat five",
+Cricket:"Yorker:Aims straight at your toes|Duck:Nobody wants to take this one home|Umpire:Raises one finger and ruins someone's day|Powerplay:The early overs when fielders must stay close|Super over:When a tied match needs one more round|Boundary:The ball crosses the rope and the crowd roars|Stumps:Three sticks that everyone wants to knock over|Run out:One bad call and the batter walks away",
+Screen:"Titanic:A big ship and a door that could have fit two|Tom and Jerry:A cat and a mouse who never stop fighting|Squid Game:Childhood games turned deadly|Spider-Man:Climbs buildings and gets blamed for everything|Pakistani drama:Sad music plays whenever someone enters a room|Doraemon:A blue robot with a pocket full of solutions|Lion King:A young prince runs away and everyone sings about worries|Harry Potter:A letter arrives by owl for a boy living in a cupboard",
+Tech:"Password:Everyone has one and forgets it right away|Selfie:Ten tries to get one good picture|WhatsApp:Group chats that never go silent|Laptop:Hot on your legs and slow when you need it most|Notification:A tiny sound that steals your focus|Bluetooth:Connects to the wrong device every time|Screenshot:Proof that someone really said it|Emoji:A tiny face that says what words cannot"};
+const COL=["#ff5d5d","#4ea8ff","#46d68c","#ffd23f","#b583ff","#ff9a3c","#2fd5d0","#ff7ac8","#9aa5b8","#8bdc3c"];
+const CE={All:'🎲',Food:'🍽️',Places:'📍',Things:'🧰',Fun:'🎉',Pakistan:'🇵🇰',Cricket:'🏏',Screen:'🎬',Tech:'💻'};
+const EM={Biryani:'🍛',Pizza:'🍕',Mango:'🥭',Chai:'☕',Samosa:'🥟','Ice cream':'🍦',Nihari:'🍲',Burger:'🍔',Airport:'✈️',Hospital:'🏥',Beach:'🏖️',Library:'📚',Bazaar:'🛍️',School:'🏫',Cinema:'🍿',Mosque:'🕌',Umbrella:'☂️',Mirror:'👤',Pillow:'🛏️',Keys:'🔑',Fan:'🌀',Wallet:'👛',Clock:'⏰',Charger:'🔌',Cricket:'🏏',Rickshaw:'🛺',Eid:'🌙',Exam:'📝',Wifi:'📶',Camping:'⛺',Football:'⚽',Birthday:'🎂','Truck art':'🚚',Dhaba:'🍢','Load shedding':'💡',Paratha:'🥞',Karachi:'🌆','Rooh Afza':'🥤','Cousin wedding':'💃','Gol gappay':'🧆',Yorker:'🎯',Duck:'🦆',Umpire:'☝️',Powerplay:'⚡','Super over':'🔁',Boundary:'🙌',Stumps:'🏏','Run out':'🏃',Titanic:'🚢','Tom and Jerry':'🐭','Squid Game':'🦑','Spider-Man':'🕷️','Pakistani drama':'😭',Doraemon:'🤖','Lion King':'🦁','Harry Potter':'⚡',Password:'🔒',Selfie:'🤳',WhatsApp:'💬',Laptop:'💻',Notification:'🔔',Bluetooth:'🎧',Screenshot:'📸',Emoji:'😀'};
+const LOAD=["Hiring a very suspicious spy...","Hiding the imposter in plain sight...","Shuffling secret words...","Teaching everyone to lie badly..."];
+const app=document.getElementById('app');
+let names=["Player 1","Player 2","Player 3","Player 4","Player 5"],scores={},used=[],cat="All",useTimer=true,nImp=1,useJester=false,snd=true,g,tm;
+try{const s=JSON.parse(localStorage.getItem('imp2'));if(s){names=s.names;scores=s.scores;used=s.used}}catch(e){}
+const save=()=>{try{localStorage.setItem('imp2',JSON.stringify({names,scores,used}))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rand=n=>Math.floor(Math.random()*n);
+let AC;
+function tone(f,d=.12,t='sine',at=0,v=.15){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain(),T=AC.currentTime+at;o.type=t;o.frequency.value=f;gn.gain.setValueAtTime(v,T);gn.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(gn);gn.connect(AC.destination);o.start(T);o.stop(T+d)}catch(e){}}
+const buzz=p=>{if(snd)try{navigator.vibrate(p)}catch(e){}};
+const sfx={tap:()=>tone(660,.05),flip:()=>{tone(520,.08);tone(780,.1,'sine',.08);buzz(30)},tick:()=>tone(900,.05,'square',0,.08),caught:()=>{tone(300,.25,'sawtooth');tone(180,.35,'sawtooth',.2);buzz([80,60,160])},win:()=>[523,659,784,1047].forEach((f,k)=>tone(f,.2,'triangle',k*.12))};
+function av(i,s=56){const c=COL[i%COL.length];return `<svg class="avs" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="38" r="20" fill="${c}"/><ellipse cx="32" cy="24" rx="26" ry="5" fill="#1b1340"/><rect x="19" y="8" width="26" height="16" rx="5" fill="#1b1340"/><rect x="19" y="19" width="26" height="4" fill="${c}" opacity=".9"/><rect class="eye" x="18" y="34" width="12" height="8" rx="4" fill="#111"/><rect class="eye" x="34" y="34" width="12" height="8" rx="4" fill="#111"/><circle cx="23" cy="37" r="1.6" fill="#fff"/><circle cx="39" cy="37" r="1.6" fill="#fff"/><rect x="29" y="36" width="6" height="2" fill="#111"/><path d="M25 50q7 5 14 0" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`}
+function show(html,actions=[],pad){clearInterval(tm);app.innerHTML=html;if(pad&&app.lastElementChild)app.lastElementChild.classList.add('pad');actions.forEach(([label,fn,alt],k)=>{const b=document.createElement('button');b.innerHTML=label;if(alt)b.className='alt';if(k===0&&pad)b.classList.add('pad');b.onclick=()=>{sfx.tap();fn()};app.append(b)});scrollTo(0,0)}
+function confetti(){for(let i=0;i<40;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${rand(100)}vw;background:${COL[rand(10)]};animation-duration:${1.8+Math.random()*2}s;animation-delay:${Math.random()*.6}s`;document.body.append(d);setTimeout(()=>d.remove(),4500)}}
+function loading(){
+ show(`<div class="load"><svg class="scan" width="150" height="150" viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="17" fill="#222862" stroke="#ffd23f" stroke-width="5"/><circle cx="26" cy="26" r="6" fill="#ff4d6d"/><path d="M39 39l18 18" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/></svg><h1>Imposter</h1><div class="bar"><i></i></div><p id="ln">${LOAD[0]}</p></div>`);
+ let k=0;tm=setInterval(()=>{k=(k+1)%LOAD.length;const e=document.getElementById('ln');if(e)e.textContent=LOAD[k]},700);
+ setTimeout(home,2700);
+}
+function home(){
+ show(`<div class="logo">🕵️</div><h1>Imposter</h1><p>One phone. One secret word. One liar.</p>`+
+ names.map((n,i)=>`<div class="row">${av(i,48)}<input aria-label="Player ${i+1} name" maxlength="14" value="${esc(n)}"></div>`).join('')+
+ `<div class="row"><button class="alt pl" id="rm">- Player</button><button class="alt pl" id="ad">+ Player</button><button class="alt pl" id="rs" style="margin-left:auto">Reset scores</button></div>`+
+ `<div class="wrap">${["All",...Object.keys(BANK)].map(c=>`<button class="chip alt ${c===cat?'on':''}" data-c="${c}">${CE[c]} ${c}</button>`).join('')}</div>`+
+ `<div class="wrap"><button class="chip alt ${nImp==1?'on':''}" id="i1">1 imposter</button><button class="chip alt ${nImp==2?'on':''}" id="i2">2 imposters</button><button class="chip alt ${useJester?'on':''}" id="jt">Jester ${useJester?'on':'off'}</button><button class="chip alt ${useTimer?'on':''}" id="tg">Timer ${useTimer?'on':'off'}</button><button class="chip alt ${snd?'on':''}" id="sd">Sound ${snd?'on':'off'}</button></div><p>2 imposters and the Jester need 5 or more players.</p>`,
+ [["Start round",start]],1);
+ app.querySelectorAll('.chip[data-c]').forEach(b=>b.onclick=()=>{read();cat=b.dataset.c;home()});
+ tg.onclick=()=>{read();useTimer=!useTimer;home()};
+ i1.onclick=()=>{read();nImp=1;home()};
+ i2.onclick=()=>{read();nImp=2;home()};
+ jt.onclick=()=>{read();useJester=!useJester;home()};
+ sd.onclick=()=>{read();snd=!snd;home()};
+ ad.onclick=()=>{read();if(names.length<10)names.push("Player "+(names.length+1));home()};
+ rm.onclick=()=>{read();if(names.length>3)names.pop();home()};
+ rs.onclick=()=>{read();scores={};save();home()};
+}
+function read(){names=[...app.querySelectorAll('input')].map((e,i)=>e.value.trim()||"Player "+(i+1))}
+function start(){
+ if(app.querySelector('input'))read();names=names.map((n,i)=>names.indexOf(n)<i?n+" "+(i+1):n);
+ const all=(cat==="All"?Object.values(BANK):[BANK[cat]]).join('|').split('|');
+ let pool=all.filter(x=>!used.includes(x));
+ if(!pool.length){used=used.filter(x=>!all.includes(x));pool=all}
+ const pick=pool[rand(pool.length)];used.push(pick);save();
+ const [word,hint]=pick.split(':'),n=names.length,ids=[...Array(n).keys()].sort(()=>Math.random()-.5),k=nImp===2&&n>=5?2:1;
+ g={word,hint,imps:ids.slice(0,k),jester:useJester&&n>=5?ids[k]:-1,first:rand(n)};pass(0);
+}
+function pass(i){
+ if(i===names.length)return talk();
+ const imp=g.imps.includes(i),jt=i===g.jester,mate=g.imps.filter(x=>x!==i).map(x=>esc(names[x]));
+ show(`<h2>Pass to</h2><div style="text-align:center">${av(i,110)}</div><h1 style="font-size:2rem">${esc(names[i])}</h1><p>Tap the card to flip it. Keep it hidden from everyone else.</p>
+ <div class="scene"><div class="card" id="cd"><div class="face front"><span class="big">🎴</span><b>Tap to reveal</b></div>
+ <div class="face back ${imp?'imp':''}">${imp?`<div class="big" style="font-size:3.6rem">🕵️</div><span class="word red pop" style="font-size:1.7rem">You are the imposter</span><p>Your hint</p><b>${g.hint}</b>${mate.length?`<p>Your partner: <b>${mate}</b></p>`:''}`:jt?`<div class="big">🤡</div><span class="word pop" style="color:#b583ff">You are the Jester</span><p>The word is <b>${g.word}</b>. Act suspicious and get voted out to win.</p>`:`<p>The secret word is</p><div class="big">${EM[g.word]||'❓'}</div><span class="word pop">${g.word}</span>`}</div></div></div>`,
+ [["Hide and pass on",()=>pass(i+1)]]);
+ const b=app.lastElementChild;b.classList.add('hide');
+ cd.onclick=()=>{sfx.flip();cd.classList.add('flip');b.classList.remove('hide')};
+}
+function talk(){
+ let t=180;
+ show(`<h2>Discuss</h2><div style="text-align:center">${av(g.first,90)}</div><p><b>${esc(names[g.first])}</b> starts. ${g.imps.length>1?'There are 2 imposters. ':''}Go around once, each person gives one clue about the word without saying it. The imposter must blend in.</p>${useTimer?`<div class="timer" id="t">3:00</div>`:''}`,[["Vote now",vote]],1);
+ if(useTimer)tm=setInterval(()=>{t--;const e=document.getElementById('t');if(e)e.textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,'0');if(t<=10&&t>0)sfx.tick();if(t<=0){clearInterval(tm);vote()}},1000);
+}
+function vote(){
+ show(`<h2>Who is the imposter?</h2><p>Count to three and point. Tap the person the group voted out.</p>`,
+ names.map((n,i)=>[`${av(i,40)}<span>${esc(n)}</span>`,()=>i===g.jester?end("The Jester fooled you!",{[i]:3},"The group voted out the Jester."):g.imps.includes(i)?caught(i):end("Imposter escaped!",Object.fromEntries(g.imps.map(x=>[x,2])),"The group voted out an innocent player."),1]));
+ app.querySelectorAll('button').forEach(b=>b.classList.add('pbtn'));
+}
+function caught(c){
+ sfx.caught();
+ show(`<h2>Caught!</h2><div style="text-align:center">${av(c,110)}</div><p><b>${esc(names[c])}</b>, last chance. If they say the secret word correctly, the imposters still win. If not, the group wins.</p>`,
+ [["Imposter said the RIGHT word",()=>end("Imposters win!",Object.fromEntries(g.imps.map(x=>[x,1])),"They were caught, but guessed the secret word."),1],["Imposter said the WRONG word",()=>end("Group wins!",Object.fromEntries(names.map((_,i)=>[i,g.imps.includes(i)||i===g.jester?0:1])),"The imposter was caught and could not guess the word."),1]],1);
+}
+function end(title,points,why=''){
+ names.forEach((n,i)=>scores[n]=(scores[n]||0)+(points[i]||0));save();
+ show(`<div class="big">${title.includes('Jester')?'🤡':title.includes('Imposter')?'😈':'🏆'}</div><h2 class="pop">${title}</h2><p><b>${why}</b></p><div class="wrap">${g.imps.map(x=>av(x,80)).join('')}</div><p>${g.imps.length>1?'Imposters were':'Imposter was'} <b>${g.imps.map(x=>esc(names[x])).join(' and ')}</b>. The word was <b>${g.word}</b>.${g.jester>=0?` Jester: <b>${esc(names[g.jester])}</b>.`:''}</p>`+
+ names.map((n,i)=>[n,i]).sort((a,b)=>scores[b[0]]-scores[a[0]]).map(([n,i])=>`<div class="score">${av(i,36)}<span>${esc(n)}</span><b>${scores[n]}</b></div>`).join(''),
+ [["Next round",start],["Edit players",home,1]],1);
+ confetti();sfx.win();
+}
+const bg=document.createElement('div');bg.className='bg';bg.setAttribute('aria-hidden','true');
+for(let i=0;i<14;i++){const s=document.createElement('i');s.textContent=['❓','🔍','🕵️','⭐','🎭','🤫'][i%6];s.style.cssText=`left:${rand(95)}vw;font-size:${20+rand(30)}px;animation-duration:${12+rand(14)}s;animation-delay:-${rand(20)}s`;bg.append(s)}
+document.body.prepend(bg);
+loading();
+</script>
+</body>
+</html>
