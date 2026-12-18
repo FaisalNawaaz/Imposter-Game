@@ -5,20 +5,47 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CI: true
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check game file
+        run: |
+          mkdir -p www
+          if [ ! -f www/index.html ] && [ -f index.html ]; then cp index.html www/index.html; fi
+          if [ ! -f www/index.html ]; then echo "ERROR: www/index.html is missing. Upload the www folder."; ls -la; exit 1; fi
+          echo "Found www/index.html"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - run: npm install
-      - run: npx cap add android
-      - run: npx cap sync android
-      - run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Create project config
+        run: |
+          echo '{"name":"imposter-game","version":"1.0.0","private":true,"dependencies":{"@capacitor/android":"6.2.0","@capacitor/cli":"6.2.0","@capacitor/core":"6.2.0"}}' > package.json
+          echo '{"appId":"com.faisal.imposter","appName":"Imposter","webDir":"www"}' > capacitor.config.json
+
+      - name: Install
+        run: npm install
+
+      - name: Add Android
+        run: npx cap add android
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build debug APK
         working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
       - uses: actions/upload-artifact@v4
         with:
           name: imposter-apk
